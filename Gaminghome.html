@@ -1,0 +1,75 @@
+<!-- index.html -->
+<!doctype html>
+<html lang="ar">
+<head>
+s">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="firebaseConfig.js"></script>
+  <script src="main.js"></script>
+
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Games — Home</title>
+  <link rel="stylesheet" href="Gamingstyle.css">
+</head>
+<body>
+  <div class="container">
+    <header class="glass header">
+      <div class="logo">
+        <div class=" big icon">🎮</div>
+
+
+        <div>
+         <h2>Games Library</h2>
+          <div style="opacity:0.8;font-size:13px"> Showcasing games, their releases, and user experiences</div>
+        </div>
+      </div>
+      <div>
+        <a class="btn ghost" href="admin.html">Admin / Add comment</a>
+      </div>
+    </header>
+
+    <section id="gamesSection" class="grid" style="margin-top:18px">
+      <!-- بطاقات الألعاب تُملأ ديناميكياً -->
+    </section>
+  </div>
+
+  <script type="module">
+    import { db } from './firebase.js';
+    import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const gamesSection = document.getElementById('gamesSection');
+
+    async function loadGames(){
+      const q = query(collection(db, 'games'), orderBy('title'));
+      const snap = await getDocs(q);
+      gamesSection.innerHTML = '';
+      snap.forEach(doc=>{
+        const g = doc.data();
+        const id = doc.id;
+        const card = document.createElement('div');
+        card.className = 'glass card';
+        card.innerHTML = `
+          <div class="card-media" style="background-image:url('${g.cover || 'https://via.placeholder.com/600x400'}')">
+            <div class="tag">${g.genre || 'عام'}</div>
+          </div>
+          <div class="card-body">
+            <h3>${g.title}</h3>
+            <p>${g.description ? g.description.substring(0,120) : ''}</p>
+            <div style="display:flex;gap:8px;">
+              <button class="btn primary" onclick="location.href='game.html?id=${id}'">تفاصيل</button>
+            </div>
+          </div>
+        `;
+        gamesSection.appendChild(card);
+      });
+    }
+
+    loadGames();
+  </script>
+</body>
+
+</html>
